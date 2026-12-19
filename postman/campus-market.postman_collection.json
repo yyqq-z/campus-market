@@ -1,0 +1,242 @@
+{
+  "info": {
+    "name": "campus-market 校园二手交易平台",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "校园二手交易平台后端接口测试集合。使用前先执行 用户模块->登录 获取 token。"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "goodsId", "value": "1" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "用户模块",
+      "item": [
+        {
+          "name": "注册",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"postman_u1\",\"password\":\"123456\",\"nickname\":\"Postman用户\"}" },
+            "url": "{{baseUrl}}/api/user/register"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('HTTP 200', function () { pm.response.to.have.status(200); });",
+            "var json = pm.response.json();",
+            "pm.test('业务码为200或用户名已存在', function () { pm.expect([200,500]).to.include(json.code); });"
+          ] } }]
+        },
+        {
+          "name": "登录",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"username\":\"demo\",\"password\":\"123456\"}" },
+            "url": "{{baseUrl}}/api/user/login"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('登录成功', function () { pm.expect(pm.response.json().code).to.eql(200); });",
+            "var token = pm.response.json().data.token;",
+            "pm.collectionVariables.set('token', token);"
+          ] } }]
+        },
+        {
+          "name": "获取当前用户",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/user/me"
+          }
+        },
+        {
+          "name": "修改个人资料",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"nickname\":\"新昵称\",\"phone\":\"13800000000\"}" },
+            "url": "{{baseUrl}}/api/user/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "分类模块",
+      "item": [
+        {
+          "name": "分类列表",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/category" }
+        }
+      ]
+    },
+    {
+      "name": "商品模块",
+      "item": [
+        {
+          "name": "商品分页列表",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/goods?pageNum=1&pageSize=5" }
+        },
+        {
+          "name": "商品详情",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/goods/{{goodsId}}" }
+        },
+        {
+          "name": "发布商品",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Postman发布商品\",\"description\":\"测试\",\"price\":88.8,\"originalPrice\":188,\"categoryId\":1}" },
+            "url": "{{baseUrl}}/api/goods"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "pm.test('发布成功', function () { pm.expect(pm.response.json().code).to.eql(200); });",
+            "pm.collectionVariables.set('goodsId', pm.response.json().data.id);"
+          ] } }]
+        },
+        {
+          "name": "修改商品",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"title\":\"Postman修改后标题\",\"price\":66.6,\"categoryId\":1}" },
+            "url": "{{baseUrl}}/api/goods/{{goodsId}}"
+          }
+        },
+        {
+          "name": "修改商品状态(下架)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"status\":3}" },
+            "url": "{{baseUrl}}/api/goods/{{goodsId}}/status"
+          }
+        },
+        {
+          "name": "删除商品",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/goods/{{goodsId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "收藏模块",
+      "item": [
+        {
+          "name": "收藏商品",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/favorite/{{goodsId}}"
+          }
+        },
+        {
+          "name": "取消收藏",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/favorite/{{goodsId}}"
+          }
+        },
+        {
+          "name": "我的收藏",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/favorite?pageNum=1&pageSize=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "订单模块",
+      "item": [
+        {
+          "name": "下单",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"goodsId\": {{goodsId}}, \"remark\": \"Postman下单\"}" },
+            "url": "{{baseUrl}}/api/orders"
+          },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+            "var json = pm.response.json();",
+            "pm.test('下单成功', function () { pm.expect(json.code).to.eql(200); });",
+            "if (json.code === 200) { pm.collectionVariables.set('orderId', json.data.id); }"
+          ] } }]
+        },
+        {
+          "name": "支付",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/pay"
+          }
+        },
+        {
+          "name": "确认完成",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/complete"
+          }
+        },
+        {
+          "name": "取消订单",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/orders/{{orderId}}/cancel"
+          }
+        },
+        {
+          "name": "我的订单",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/orders?pageNum=1&pageSize=10&role=buyer"
+          }
+        }
+      ]
+    },
+    {
+      "name": "评论模块",
+      "item": [
+        {
+          "name": "发表评论",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\"goodsId\": {{goodsId}}, \"content\": \"Postman评论内容\"}" },
+            "url": "{{baseUrl}}/api/comment"
+          }
+        },
+        {
+          "name": "商品评论列表",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/comment/goods/{{goodsId}}" }
+        }
+      ]
+    }
+  ]
+}

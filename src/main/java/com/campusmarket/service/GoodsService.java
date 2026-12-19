@@ -230,6 +230,10 @@ public class GoodsService {
         if (status == null || status < 1 || status > 3) {
             throw new BusinessException("商品状态不合法");
         }
+        // BUG-004 修复: 已售(2)的商品不允许直接改回在售(1), 必须通过取消订单恢复, 防止重复售卖
+        if (Integer.valueOf(2).equals(goods.getStatus()) && Integer.valueOf(1).equals(status)) {
+            throw new BusinessException("已售商品不能直接改回在售, 请通过取消订单恢复");
+        }
         goods.setStatus(status);
         goodsMapper.updateById(goods);
         evictCache(id);
