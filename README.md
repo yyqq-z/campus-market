@@ -32,6 +32,7 @@
 campus-market/
 ├── pom.xml
 ├── README.md
+├── LICENSE
 ├── src/main/java/com/campusmarket/
 │   ├── common/       Result / ResultCode / exception（全局异常）
 │   ├── config/       WebMvc / MybatisPlus / Password / OpenApi / DataInitializer
@@ -103,3 +104,7 @@ campus-market/
 ## 环境备注
 
 - 本机 `JAVA_HOME` 指向过 JDK17 时，执行 `mvn` 前请先设为 JDK8；`D:\maven\conf\settings.xml` 中不要写死 `maven.compiler.source/target`，编译版本交由 `pom.xml` 的 `java.version` 控制。
+
+## License
+
+[MIT](LICENSE) © 2026 yyqq-z
